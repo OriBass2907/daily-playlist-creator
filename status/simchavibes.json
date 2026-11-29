@@ -1,10 +1,7 @@
 {
- "date": "2026-11-28",
- "time": "19:29",
+ "date": "2026-11-29",
+ "time": "12:03",
  "account": "SimchaVibes",
  "authorized_at": "2026-11-21T21:17:35.969Z",
- "result": "exists",
- "link": "https://open.spotify.com/playlist/6w82gszrlPboAl95F82Kaz",
- "songs": 0,
- "warnings": []
+ "result": "skip"
 }
