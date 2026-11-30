@@ -1,4 +1,4 @@
-// The daily 12:00 run (GitHub Actions). For every account connected in the app (tokens/<account>.json, encrypted
+// The daily run (GitHub Actions, from 06:00 Israel time; started on time at 12:03 by the scheduled task). For every account connected in the app (tokens/<account>.json, encrypted
 // with that account's DPC_KEY_<ACCOUNT> secret), build today's playlist unless one already exists. Settings come from the app
 // (carried in the description of the newest dated playlist). Writes status/<account>.json for the app to show.
 import "./core.js";
@@ -28,8 +28,11 @@ async function encrypt(obj, key) {
 }
 
 const now = DPC.israelNow();
-if (!FORCE && now.hour < 12) {   // from 12:00 to midnight: a late try still makes the day's playlist
-  console.log(`Israel time ${now.hour}:${DPC.pad(now.minute)}: before 12:00, nothing to do.`);
+// From 06:00 to midnight. GitHub's timer often runs hours late, so the morning tries are what get the playlist ready
+// before 12:00; a late try still makes the day's playlist. Before 06:00 the bar may still be playing last night's one.
+const START_HOUR = 6;
+if (!FORCE && now.hour < START_HOUR) {
+  console.log(`Israel time ${now.hour}:${DPC.pad(now.minute)}: before ${START_HOUR}:00, nothing to do.`);
   process.exit(0);
 }
 

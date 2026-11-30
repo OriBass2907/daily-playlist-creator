@@ -1,10 +1,11 @@
 name: Daily playlist 12:00
 on:
   schedule:
-    # GitHub's timer is "best effort": at busy times (the top of the hour) runs come hours late or are skipped.
-    # So there are many tries at odd minutes, from 12:00 Israel time on (09:xx UTC in summer, 10:xx UTC in winter).
-    # auto.mjs never makes a second playlist on the same day, so the extra tries are harmless.
-    - cron: "7,23,41,53 9,10,11,12,13 * * *"
+    # GitHub's timer is "best effort": runs often come many hours late (in Nov 2026 the 09-13 UTC tries ran only
+    # at 17-21 UTC) or are skipped. So the tries start early in the morning (from 04:xx UTC = 06:xx/07:xx Israel time),
+    # at odd minutes; auto.mjs acts from 06:00 Israel time and never makes a second playlist on the same day,
+    # so the extra tries are harmless. The on-time path is the 12:03 claude.ai scheduled task ("Run workflow").
+    - cron: "7,23,41,53 4-13 * * *"
   workflow_dispatch:   # "Run workflow" button: make today's playlist now (if it doesn't exist yet)
 permissions:
   contents: write
