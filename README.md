@@ -5,7 +5,9 @@ source playlists ("early evening" and "mid evening onward"), plus an automatic r
 
 - App: https://oribass2907.github.io/daily-playlist-creator/
 - `index.html`: the app. `core.js`: the playlist rules (shared by the app and the daily run). `auto.mjs`: the daily run.
-- `.github/workflows/daily.yml`: runs `auto.mjs` at 12:00 Israel time. Fridays and Sundays (or whatever days are
+- `.github/workflows/daily.yml`: runs `auto.mjs`. It is started on time every day at 12:03 Israel time by a claude.ai
+  scheduled task ("Run workflow"), and also by GitHub's own timer from early morning as a backup (GitHub's timer is
+  often hours late, so it tries from 06:00 Israel time on). Fridays and Sundays (or whatever days are
   switched off in the app) are skipped. If today's playlist already exists, it is left alone. A manual "create"
   in the app the same day replaces that day's playlist.
 
