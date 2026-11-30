@@ -150,8 +150,11 @@ function rngFrom(seed) { // mulberry32 on a string hash: same day -> same playli
 function shuffle(arr, rng) { for (let i = arr.length - 1; i > 0; i--) { const j = Math.floor(rng() * (i + 1)); [arr[i], arr[j]] = [arr[j], arr[i]]; } return arr; }
 
 const WEEK_MAX = 2;   // Ori: no song more than twice in a week
+// Rotation (Ori, 2026-11-30): prefer the songs that have gone longest without playing, so the whole pool gets used.
+// A song last played ROTATE_DAYS or more ago (or never) counts as fully fresh; ROTATE_JITTER keeps some chance in the pick.
+const ROTATE_DAYS = 28, ROTATE_JITTER = 0.25;
 class Taken {
-  constructor(c, yesterday, week) {
+  constructor(c, yesterday, week, lastPlayed) {
     this.uris = new Set(); this.titles = new Set(); this.artists = new Map();
     this.maxArtist = c.max_songs_per_artist; this.unique = c.unique_titles !== false;
     // Ori's rule: no song from the previous playlist at all (same song = same title, so Live/Remaster count too). Artists may repeat.
@@ -159,7 +162,10 @@ class Taken {
     // and no song more than WEEK_MAX times in any 7 days: count it in the playlists of the last 6 days
     this.weekCount = new Map();
     for (const t of week || []) { const k = normTitle(t.name); this.weekCount.set(k, (this.weekCount.get(k) || 0) + 1); }
+    this.lastPlayed = lastPlayed || new Map();   // normalized title -> days since it last played
   }
+  // 0 = played yesterday, 1 = not played for ROTATE_DAYS days (or never)
+  freshness(t) { const d = this.lastPlayed.get(normTitle(t.name)); return d == null ? 1 : Math.min(d, ROTATE_DAYS) / ROTATE_DAYS; }
   blocked(t) {
     if (this.uris.has(t.uri)) return true;
     if (this.unique && this.titles.has(normTitle(t.name))) return true;
@@ -175,7 +181,9 @@ class Taken {
 }
 
 function pick(pool, budget, rng, taken) {
-  const cand = shuffle(pool.filter(t => !taken.uris.has(t.uri)), rng);
+  // freshest songs first, with a little chance mixed in (shuffle first so equal songs come in random order)
+  const cand = shuffle(pool.filter(t => !taken.uris.has(t.uri)), rng)
+    .map(t => [t, taken.freshness(t) + rng() * ROTATE_JITTER]).sort((a, b) => b[1] - a[1]).map(x => x[0]);
   const out = []; let total = 0;
   for (const t of cand) {
     if (total >= budget) break;
@@ -409,7 +417,7 @@ function gapViolations(list, gap) {
   return bad;
 }
 
-function build(earlyPool, latePool, c, yesterday, todayIso, curve, week) {
+function build(earlyPool, latePool, c, yesterday, todayIso, curve, week, lastPlayed) {
   if (c.bpm_min != null || c.bpm_max != null) { earlyPool = earlyPool.filter(t => fitsRange(t, c)); latePool = latePool.filter(t => fitsRange(t, c)); }
   if (c.bpm_rise) {
     const split = c.bpm_start + (c.bpm_end - c.bpm_start) * c.early_percent / 100;
@@ -418,7 +426,7 @@ function build(earlyPool, latePool, c, yesterday, todayIso, curve, week) {
   }
   const rng = rngFrom(todayIso + c._name);
   const totalMs = c.length_minutes * 60000, earlyMs = totalMs * c.early_percent / 100;
-  const taken = new Taken(c, yesterday, week), hp = c.hebrew_percent;
+  const taken = new Taken(c, yesterday, week, lastPlayed), hp = c.hebrew_percent;
   let [early, gotEarly] = pickSection(earlyPool, earlyMs, hp, rng, taken);
   let [late, gotLate] = pickSection(latePool, totalMs - gotEarly, hp, rng, taken);
   early = noArtistBackToBack(early); late = noArtistBackToBack(late);
@@ -492,12 +500,18 @@ async function run(c, token, opts = {}) {
   if (opts.onlyIfMissing && todays) { if (!opts.dry) await removeExtras(todays.id, todaysAll); return {existed: true, link: "https://open.spotify.com/playlist/" + todays.id, tracks: [], warnings: []}; }
   const prev = datedPlaylists(mine).find(p => p.iso < d.iso);
   const yesterday = prev ? await sp.playlistTracks(prev.id) : [];
-  // the playlists of the 6 days before today (with today's, that is a 7-day week)
-  const weekAgo = new Date(Date.parse(d.iso + "T12:00:00Z") - 6 * 86400000).toISOString().slice(0, 10);
-  const week = [];
+  // the playlists of the last ROTATE_DAYS days: when each song last played (rotation),
+  // and the 6 days before today (with today's, that is a 7-day week) for the twice-a-week rule
+  const daysBefore = n => new Date(Date.parse(d.iso + "T12:00:00Z") - n * 86400000).toISOString().slice(0, 10);
+  const weekAgo = daysBefore(6), rotateFrom = daysBefore(ROTATE_DAYS);
+  const week = [], lastPlayed = new Map();
   const seen = new Set();   // Spotify sometimes lists the same playlist twice
-  for (const p of datedPlaylists(mine).filter(p => p.iso < d.iso && p.iso >= weekAgo && p.owner && p.owner.id === me && !seen.has(p.id) && seen.add(p.id))) {
-    week.push(...(p.id === (prev && prev.id) ? yesterday : await sp.playlistTracks(p.id)));
+  step("בודק אילו שירים התנגנו לאחרונה…");
+  for (const p of datedPlaylists(mine).filter(p => p.iso < d.iso && p.iso >= rotateFrom && p.owner && p.owner.id === me && !seen.has(p.id) && seen.add(p.id))) {
+    const items = p.id === (prev && prev.id) ? yesterday : await sp.playlistTracks(p.id);
+    if (p.iso >= weekAgo) week.push(...items);
+    const ago = Math.round((Date.parse(d.iso) - Date.parse(p.iso)) / 86400000);
+    for (const t of items) { const k = normTitle(t.name); if (!lastPlayed.has(k) || lastPlayed.get(k) > ago) lastPlayed.set(k, ago); }
   }
   step("קורא את פלייליסטי המקור…");
   const earlyPool = markHebrew(await sp.playlistTracks(playlistId(c.early_playlist)), c);
@@ -515,7 +529,7 @@ async function run(c, token, opts = {}) {
     learned = learnCurve(refs.length ? refs : [[...earlyPool, ...latePool]]);
   }
   step("בונה פלייליסט…");
-  const [tracks, warnings] = build(earlyPool, latePool, c, yesterday, d.iso, learned && learned.curve, week);
+  const [tracks, warnings] = build(earlyPool, latePool, c, yesterday, d.iso, learned && learned.curve, week, lastPlayed);
   if (c.learn && (c.learn_from || []).length && !refs.some(r => r.length)) warnings.push("לא הצלחתי לקרוא את הפלייליסטים ללמידה (הם צריכים להיות שלך או שאתה שותף בהם), אז למדתי מפלייליסטי המקור.");
   if (c.learn && !learned) warnings.push("לא היה מספיק מידע על השירים בפלייליסטים ללמידה, אז הסדר לא נלמד הפעם.");
   if (bpmOn(c) && tracks.length) {
