@@ -155,7 +155,7 @@ function checkUpdate(){fetch("version.txt?t="+Date.now(),{cache:"no-store"}).the
   if(t&&t!==APP_VERSION&&!location.search.includes("code=")&&new URLSearchParams(location.search).get("v")!==t){const u=new URL(location.href);u.searchParams.set("v",t);location.replace(u.toString());}}).catch(()=>{});}
 checkUpdate();document.addEventListener("visibilitychange",()=>{if(!document.hidden)checkUpdate();});
 </script>
-<script src="core.js?v=202611251441"></script>
+<script src="core.js?v=202612011903"></script>
 <script>
 "use strict";
 const {CLIENT_ID, SCOPES, DAY_KEYS, DEFAULTS, Spotify, playlistId, pad} = DPC;
@@ -314,6 +314,16 @@ function renderResult(r) {
   return p.join("");
 }
 
+function renderToday(r) {
+  if (!r.found) return `<div class="msg">עוד אין פלייליסט להיום (${esc(r.name)}). הוא נוצר אוטומטית בבוקר, או בלחיצה על "צור את הפלייליסט של היום".</div>`;
+  const p = [`<div class="msg">${esc(r.name)}. שום דבר לא השתנה בספוטיפיי. <a href="${esc(r.link)}" target="_blank" rel="noopener">פתח בספוטיפיי ←</a></div>`];
+  const mins = Math.floor(r.tracks.reduce((s, t) => s + t.ms, 0) / 60000);
+  p.push(`<div class="stats"><div class="stat"><b>${r.tracks.length}</b><span>שירים</span></div><div class="stat"><b>${Math.floor(mins / 60)}:${pad(mins % 60)}</b><span>שעות</span></div><div class="stat"><b>${r.tracks.filter(t => t.he).length}</b><span>בעברית</span></div></div><div class="list">`);
+  r.tracks.forEach((t, i) => p.push(`<div class="trk"><div class="num">${i + 1}</div><div class="ti"><b>${esc(t.name)}</b><span>${esc(t.artist)}</span></div>${t.he ? '<span class="tag he">עברית</span>' : ""}</div>`));
+  p.push("</div>");
+  return p.join("");
+}
+
 function render(message = "", result = "") {
   renderPicker();
   const name = current();
@@ -331,7 +341,7 @@ function render(message = "", result = "") {
 <div class="toprow"><p class="day">${esc(DPC.playlistName(c, today))}</p></div>
 <p class="hint">${esc(hint)}${c.spotify_user && signed ? " · " + esc(c.spotify_user) : ""}</p>
 ${message ? `<div class="heromsg">${message}</div>` : ""}
-<div class="gorow">${go}<button class="btn ghost" data-act="dry" ${signed ? "" : "disabled"}>תצוגה מקדימה</button></div></section>
+<div class="gorow">${go}<button class="btn ghost" data-act="view" ${signed ? "" : "disabled"}>הצג את הרשימה</button></div></section>
 <div class="settings one">
 <div class="grid">${slider("length_minutes", c)}${slider("early_percent", c)}${slider("hebrew_percent", c)}${slider("blend_songs", c)}${slider("max_songs_per_artist", c)}<div class="sl"><div class="top"><label>חוזרים מאתמול</label><output>0<small> שירים</small></output></div><p class="sub" style="margin:6px 0 0;font-size:11px">אף שיר לא חוזר, ועד פעמיים בשבוע. אמנים כן.</p></div></div>
 <div class="days">${DAYS.map(([l, k]) => `<label><input type="checkbox" data-day="${k}" ${c.skip_days.includes(k) ? "" : "checked"}><span>${l}</span></label>`).join("")}</div>
@@ -481,6 +491,13 @@ document.addEventListener("click", async ev => {
     if (bad) return renderNew(errBox(bad), !Object.keys(store().accounts).length);
     setCfg(n, {early_playlist: e, late_playlist: l}); const s = store(); s.current = n; saveStore(s);
     return signIn(n);
+  }
+  if (act === "view") {
+    $("#busy").classList.add("on"); $("#busytxt").textContent = "מביא את הפלייליסט של היום…";
+    try { render("", renderToday(await DPC.today(cfg(name), await accessToken(name)))); }
+    catch (e) { render(errBox(e)); }
+    finally { $("#busy").classList.remove("on"); window.scrollTo(0, 0); }
+    return;
   }
   if (act === "run" || act === "dry") {
     $("#busy").classList.add("on"); $("#busytxt").textContent = "מתחבר לספוטיפיי…";

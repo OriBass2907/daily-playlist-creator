@@ -39,6 +39,7 @@ class Spotify {
       const r = await fetch(url, {method, headers: {Authorization: "Bearer " + this.token, "Accept-Language": "he",
         ...(body ? {"Content-Type": "application/json"} : {})}, body: body ? JSON.stringify(body) : undefined});
       if (r.status === 429) { await new Promise(res => setTimeout(res, (+r.headers.get("Retry-After") || 3) * 1000 + 1000)); continue; }
+      if (method === "GET" && r.status >= 500 && i < 2) { await new Promise(res => setTimeout(res, 2000)); continue; }   // Spotify's brief 5xx hiccups
       const txt = await r.text();
       if (!r.ok) throw new Error("שגיאה מספוטיפיי " + r.status + ": " + txt.slice(0, 300));
       return txt ? JSON.parse(txt) : {};
@@ -482,6 +483,15 @@ function datedPlaylists(mine) {
     .filter(Boolean).sort((a, b) => b.iso.localeCompare(a.iso));
 }
 
+// ------------------------------------------------------------ today's playlist, read only (nothing is created or changed)
+async function today(c, token) {
+  const d = israelNow(), sp = new Spotify(token), name = playlistName(c, d);
+  const me = (await sp.call("GET", "/me")).id;
+  const p = (await sp.myPlaylists()).find(p => p.owner && p.owner.id === me && (p.name === name || ((p.name || "").includes(d.stamp) && String(p.description || "").includes("⚙"))));
+  if (!p) return {name, found: false, tracks: []};
+  return {name: p.name, found: true, link: "https://open.spotify.com/playlist/" + p.id, tracks: markHebrew(await sp.playlistTracks(p.id), c)};
+}
+
 // ------------------------------------------------------------ one run
 // opts: {dry, onlyIfMissing, step(text)}. Returns {tracks, warnings, link, dry, existed}.
 async function run(c, token, opts = {}) {
@@ -583,5 +593,5 @@ async function pullSettings(token) {
 }
 
 root.DPC = {describe, spaceArtists, hebrewPattern, maxHeRun, bpmOn, fetchTempos, riseOrder, learnCurve, curveOrder, describeCurve, liftOf, fitsRange, CLIENT_ID, SCOPES, API, DAY_KEYS, WEEKDAYS, DEFAULTS, tokenRequest, Spotify, playlistId, encodeTag, decodeTag,
-  markHebrew, normTitle, build, israelNow, playlistName, isSkipDay, run, pushSettings, pullSettings, pad};
+  markHebrew, normTitle, build, israelNow, playlistName, isSkipDay, run, today, pushSettings, pullSettings, pad};
 })(typeof window !== "undefined" ? window : globalThis);
