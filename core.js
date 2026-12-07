@@ -53,7 +53,8 @@ class Spotify {
       for (const e of page.items || []) {
         const t = e.item || e.track;
         if (t && (t.type || "track") === "track" && (t.uri || "").startsWith("spotify:track:") && !t.is_local)
-          out.push({uri: t.uri, name: t.name || "", artist: (t.artists || []).map(a => a.name).join(", "), ms: t.duration_ms || 210000});
+          out.push({uri: t.uri, name: t.name || "", artist: (t.artists || []).map(a => a.name).join(", "), ms: t.duration_ms || 210000,
+            isrc: (t.external_ids && t.external_ids.isrc) || ""});
       }
       url = page.next;
     }
@@ -142,6 +143,30 @@ function normTitle(name) {
   return n.split(/\s+/).filter(Boolean).join(" ");
 }
 
+// The same song often sits in the sources more than once under a different title: Hebrew and English letters
+// ("תן לי מנגינה" / "Ten li Mangina", "אגו-טריפ" / "Ego Trip") or another spelling ("טרפטוני" / "טראפטוני").
+// So a song is known by several keys, and two tracks are the same song when any key matches:
+// the recording's ISRC, the normalized title, and, per artist, the title's consonants in Latin letters.
+const HE_LAT = {"א":"","ב":"b","ג":"g","ד":"d","ה":"","ו":"","ז":"z","ח":"","ט":"t","י":"","כ":"k","ך":"k","ל":"l","מ":"m","ם":"m",
+  "נ":"n","ן":"n","ס":"s","ע":"","פ":"p","ף":"p","צ":"s","ץ":"s","ק":"k","ר":"r","ש":"s","ת":"t"};
+function skeleton(title) {
+  let n = normTitle(title).replace(/[֐-׿]/gu, ch => HE_LAT[ch] ?? "");
+  n = n.normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+    .replace(/ph/g, "p").replace(/[ck]h/g, "k").replace(/t[sz]/g, "s").replace(/sh/g, "s").replace(/ck|[cq]/g, "k")
+    .replace(/[vw]/g, "b").replace(/f/g, "p").replace(/j/g, "g").replace(/x/g, "").replace(/[^a-z0-9]/g, "")
+    .replace(/[aeiouyh]/g, "");
+  return n.replace(/(.)\1+/g, "$1");
+}
+function songKeys(t) {
+  if (t._keys) return t._keys;
+  const title = normTitle(t.name), keys = ["t:" + title];
+  if (t.isrc) keys.push("i:" + t.isrc.toUpperCase());
+  const sk = skeleton(t.name);
+  if (sk.length >= 4) for (const a of artistsOf(t)) keys.push("s:" + a + "|" + sk);   // short titles are too easy to confuse
+  return (t._keys = keys);
+}
+const sameSongIn = (set, t) => songKeys(t).some(k => set.has(k));
+
 function rngFrom(seed) { // mulberry32 on a string hash: same day -> same playlist
   let h = 1779033703 ^ seed.length;
   for (let i = 0; i < seed.length; i++) { h = Math.imul(h ^ seed.charCodeAt(i), 3432918353); h = h << 13 | h >>> 19; }
@@ -159,24 +184,27 @@ class Taken {
     this.uris = new Set(); this.titles = new Set(); this.artists = new Map();
     this.maxArtist = c.max_songs_per_artist; this.unique = c.unique_titles !== false;
     // Ori's rule: no song from the previous playlist at all (same song = same title, so Live/Remaster count too). Artists may repeat.
-    this.yesterday = new Set((yesterday || []).map(t => t.uri)); this.yesterdayTitles = new Set((yesterday || []).map(t => normTitle(t.name)));
+    this.yesterday = new Set((yesterday || []).map(t => t.uri)); this.yesterdayKeys = new Set((yesterday || []).flatMap(songKeys));
     // and no song more than WEEK_MAX times in any 7 days: count it in the playlists of the last 6 days
     this.weekCount = new Map();
-    for (const t of week || []) { const k = normTitle(t.name); this.weekCount.set(k, (this.weekCount.get(k) || 0) + 1); }
-    this.lastPlayed = lastPlayed || new Map();   // normalized title -> days since it last played
+    for (const t of week || []) for (const k of new Set(songKeys(t))) this.weekCount.set(k, (this.weekCount.get(k) || 0) + 1);
+    this.lastPlayed = lastPlayed || new Map();   // song key -> days since it last played
   }
   // 0 = played yesterday, 1 = not played for ROTATE_DAYS days (or never)
-  freshness(t) { const d = this.lastPlayed.get(normTitle(t.name)); return d == null ? 1 : Math.min(d, ROTATE_DAYS) / ROTATE_DAYS; }
+  freshness(t) {
+    const ds = songKeys(t).map(k => this.lastPlayed.get(k)).filter(d => d != null);
+    return ds.length ? Math.min(...ds, ROTATE_DAYS) / ROTATE_DAYS : 1;
+  }
   blocked(t) {
     if (this.uris.has(t.uri)) return true;
-    if (this.unique && this.titles.has(normTitle(t.name))) return true;
-    if (this.yesterday.has(t.uri) || this.yesterdayTitles.has(normTitle(t.name))) return true;
-    if ((this.weekCount.get(normTitle(t.name)) || 0) >= WEEK_MAX) return true;
+    if (this.unique && sameSongIn(this.titles, t)) return true;
+    if (this.yesterday.has(t.uri) || sameSongIn(this.yesterdayKeys, t)) return true;
+    if (songKeys(t).some(k => (this.weekCount.get(k) || 0) >= WEEK_MAX)) return true;
     if (this.maxArtist != null) for (const a of artistsOf(t)) if ((this.artists.get(a) || 0) >= this.maxArtist) return true;
     return false;
   }
   add(t) {
-    this.uris.add(t.uri); this.titles.add(normTitle(t.name));
+    this.uris.add(t.uri); for (const k of songKeys(t)) this.titles.add(k);
     for (const a of artistsOf(t)) this.artists.set(a, (this.artists.get(a) || 0) + 1);
   }
 }
@@ -521,7 +549,7 @@ async function run(c, token, opts = {}) {
     const items = p.id === (prev && prev.id) ? yesterday : await sp.playlistTracks(p.id);
     if (p.iso >= weekAgo) week.push(...items);
     const ago = Math.round((Date.parse(d.iso) - Date.parse(p.iso)) / 86400000);
-    for (const t of items) { const k = normTitle(t.name); if (!lastPlayed.has(k) || lastPlayed.get(k) > ago) lastPlayed.set(k, ago); }
+    for (const t of items) for (const k of songKeys(t)) if (!lastPlayed.has(k) || lastPlayed.get(k) > ago) lastPlayed.set(k, ago);
   }
   step("קורא את פלייליסטי המקור…");
   const earlyPool = markHebrew(await sp.playlistTracks(playlistId(c.early_playlist)), c);
@@ -593,5 +621,5 @@ async function pullSettings(token) {
 }
 
 root.DPC = {describe, spaceArtists, hebrewPattern, maxHeRun, bpmOn, fetchTempos, riseOrder, learnCurve, curveOrder, describeCurve, liftOf, fitsRange, CLIENT_ID, SCOPES, API, DAY_KEYS, WEEKDAYS, DEFAULTS, tokenRequest, Spotify, playlistId, encodeTag, decodeTag,
-  markHebrew, normTitle, build, israelNow, playlistName, isSkipDay, run, today, pushSettings, pullSettings, pad};
+  markHebrew, normTitle, songKeys, build, israelNow, playlistName, isSkipDay, run, today, pushSettings, pullSettings, pad};
 })(typeof window !== "undefined" ? window : globalThis);
