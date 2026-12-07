@@ -78,8 +78,14 @@ const settings = (await DPC.pullSettings(fresh.access_token)) || {};
 const startId = DPC.playlistId(settings.early_playlist || DPC.DEFAULTS.early_playlist);
 const middleId = DPC.playlistId(settings.late_playlist || DPC.DEFAULTS.late_playlist);
 const me = (await sp.call("GET", "/me")).id;
-const update = (await sp.myPlaylists()).find(p => (p.name || "").trim().toLowerCase() === UPDATE_NAME && p.owner && p.owner.id === me);
-if (!update) throw new Error('No playlist named "Simcha Update" on the account.');
+const mine = await sp.myPlaylists(), squash = s => (s || "").toLowerCase().replace(/[^a-z]/g, "");
+const matches = mine.filter(p => squash(p.name) === squash(UPDATE_NAME));
+const update = matches.find(p => p.owner && p.owner.id === me) || matches.find(p => p.collaborative) || matches[0];
+if (!update) {
+  console.log("Playlists without a date: " + mine.filter(p => !/\d{2}\.\d{2}\.\d{4}/.test(p.name || "")).map(p => `${p.name} [${p.owner && p.owner.id}]`).join(" | "));
+  throw new Error('No playlist named "Simcha Update" on the account.');
+}
+console.log(`Simcha Update: ${update.name} (${update.id}), owner ${update.owner && update.owner.id}, me ${me}`);
 
 const start = await items(sp, startId), middle = await items(sp, middleId), inUpdate = await items(sp, update.id);
 console.log(`Start ${start.length}, Middle ${middle.length}, Update ${inUpdate.length} songs`);
