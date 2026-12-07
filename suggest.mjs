@@ -85,6 +85,7 @@ if (!update) {
   console.log("Playlists without a date: " + mine.filter(p => !/\d{2}\.\d{2}\.\d{4}/.test(p.name || "")).map(p => `${p.name} [${p.owner && p.owner.id}]`).join(" | "));
   throw new Error('No playlist named "Simcha Update" on the account.');
 }
+console.log(`Matches: ${matches.map(p => `${p.id} owner ${p.owner && p.owner.id} collab ${p.collaborative}`).join(" | ")}`);
 console.log(`Simcha Update: ${update.name} (${update.id}), owner ${update.owner && update.owner.id}, me ${me}`);
 
 const start = await items(sp, startId), middle = await items(sp, middleId), inUpdate = await items(sp, update.id);
@@ -108,9 +109,12 @@ for (const r of rows.sort((a, b) => a.pos - b.pos || (a.chart === "Israel" ? -1 
   const fit = r.artists.map(a => where.get(a)).filter(Boolean);
   if (!fit.length && r.chart !== "Israel") continue;
   const s = fit.reduce((a, w) => ({start: a.start + w.start, middle: a.middle + w.middle}), {start: 0, middle: 0});
-  cands.push({...r, knownArtist: fit.length > 0, weight: s.start + s.middle, part: s.start > s.middle ? "start" : "middle"});
+  cands.push({...r, knownArtist: fit.length > 0, weight: s.start + s.middle, part: s.start / start.length > s.middle / middle.length ? "start" : "middle"});
 }
-cands.sort((a, b) => (b.knownArtist - a.knownArtist) || a.pos - b.pos);
+// known artists first, Israeli and worldwide chart songs taking turns (the bar plays about half Hebrew), then new artists
+const turn = new Map();
+for (const c of cands.filter(c => c.knownArtist).sort((a, b) => a.pos - b.pos)) { const n = turn.get(c.chart) || 0; turn.set(c.chart, n + 1); c.turn = n; }
+cands.sort((a, b) => (b.knownArtist - a.knownArtist) || (a.turn ?? 0) - (b.turn ?? 0) || (a.chart === "Israel" ? -1 : 1) || a.pos - b.pos);
 
 const chosen = [], perArtist = new Map(), keys = new Set(known);
 let newArtists = 0;
