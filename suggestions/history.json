@@ -9,7 +9,224 @@
    "date": "2026-12-07",
    "dry": true,
    "added": 0
+  },
+  {
+   "date": "2026-12-07",
+   "added": 18
   }
  ],
- "songs": []
+ "songs": [
+  {
+   "id": "5Ix2aNOllVyb7gsyu8aQag",
+   "date": "2026-12-07",
+   "name": "לא קונה אותי",
+   "artist": "מור",
+   "part": "start",
+   "keys": [
+    "t:לא קונה אותי",
+    "i:IL7192600939",
+    "s:מור|lknt"
+   ]
+  },
+  {
+   "id": "7sYnUihJysp9eSHUTFq9EP",
+   "date": "2026-12-07",
+   "name": "דאון",
+   "artist": "אושר כהן",
+   "part": "start",
+   "keys": [
+    "t:דאון",
+    "i:IL7532613600"
+   ]
+  },
+  {
+   "id": "3dkDWp0N11BuSk9yRaBTSI",
+   "date": "2026-12-07",
+   "name": "תאהב אותי ככה",
+   "artist": "מור",
+   "part": "start",
+   "keys": [
+    "t:תאהב אותי ככה",
+    "i:IL7192600937",
+    "s:מור|tbtk"
+   ]
+  },
+  {
+   "id": "5iEZUAgj4QZxRPf0FojQ0Y",
+   "date": "2026-12-07",
+   "name": "06",
+   "artist": "איתי לוי",
+   "part": "start",
+   "keys": [
+    "t:06",
+    "i:IL7192600428"
+   ]
+  },
+  {
+   "id": "3US82sqZ2NBqiS1odRwU8f",
+   "date": "2026-12-07",
+   "name": "03",
+   "artist": "איתי לוי",
+   "part": "start",
+   "keys": [
+    "t:03",
+    "i:IL7192600425"
+   ]
+  },
+  {
+   "id": "0rVTBbyS7Etl0lI3bpwo0h",
+   "date": "2026-12-07",
+   "name": "אבי הטחול",
+   "artist": "רואי אדם",
+   "part": "middle",
+   "keys": [
+    "t:אבי הטחול",
+    "i:IL1012601397"
+   ]
+  },
+  {
+   "id": "3p5NEImV6ChytYLOD3FMkQ",
+   "date": "2026-12-07",
+   "name": "נתתי לך בית",
+   "artist": "אופק אדנק",
+   "part": "middle",
+   "keys": [
+    "t:נתתי לך בית",
+    "i:IL5842662397",
+    "s:אופק אדנק|ntlkbt"
+   ]
+  },
+  {
+   "id": "0cxApO2rc8mZL4WbTPx0ja",
+   "date": "2026-12-07",
+   "name": "שחור לבן",
+   "artist": "יאנג בוטה ",
+   "part": "middle",
+   "keys": [
+    "t:שחור לבן",
+    "i:IL7192601108",
+    "s:יאנג בוטה|srlbn"
+   ]
+  },
+  {
+   "id": "2CGlVhHnz1LDbZs2u9ezcE",
+   "date": "2026-12-07",
+   "name": "כבר לא שמח",
+   "artist": "נדב חנציס, אופק אדנק",
+   "part": "middle",
+   "keys": [
+    "t:כבר לא שמח",
+    "i:IL1012601745",
+    "s:נדב חנציס|kbrlsm",
+    "s:אופק אדנק|kbrlsm"
+   ]
+  },
+  {
+   "id": "1RGW8pkRNuu09XDdxPF5cm",
+   "date": "2026-12-07",
+   "name": "פאפית",
+   "artist": "אודיה",
+   "part": "middle",
+   "keys": [
+    "t:פאפית",
+    "i:IL7532613644"
+   ]
+  },
+  {
+   "id": "619O7TrgVYZof5hF3xLc4b",
+   "date": "2026-12-07",
+   "name": "מחול",
+   "artist": "עדן בן זקן, ששון איפרם שאולוב",
+   "part": "middle",
+   "keys": [
+    "t:מחול",
+    "i:IL7532613448"
+   ]
+  },
+  {
+   "id": "0YYA86n3btGsJW17IFuJAi",
+   "date": "2026-12-07",
+   "name": "קילומטר קדימה",
+   "artist": "רואי אדם",
+   "part": "middle",
+   "keys": [
+    "t:קילומטר קדימה",
+    "i:IL1012602117",
+    "s:רואי אדם|klmtrkdm"
+   ]
+  },
+  {
+   "id": "7iepAdmAykL8gh7dYMzpsM",
+   "date": "2026-12-07",
+   "name": "רולקס וקסקט",
+   "artist": "עדן בן זקן",
+   "part": "middle",
+   "keys": [
+    "t:רולקס וקסקט",
+    "i:IL7532514271",
+    "s:עדן בן זקן|rlkskskt"
+   ]
+  },
+  {
+   "id": "5hPTcSI1Hq8pSZxTXShzp6",
+   "date": "2026-12-07",
+   "name": "מונולוג",
+   "artist": "סטילה, נס",
+   "part": "middle",
+   "keys": [
+    "t:מונולוג",
+    "i:IL5842661218",
+    "s:סטילה|mnlg",
+    "s:נס|mnlg"
+   ]
+  },
+  {
+   "id": "3tT0AuW2Xjykbx5TcYv64j",
+   "date": "2026-12-07",
+   "name": "תקופה חרא",
+   "artist": "עומר אדם",
+   "part": "middle",
+   "keys": [
+    "t:תקופה חרא",
+    "i:IL1012600635",
+    "s:עומר אדם|tkpr"
+   ]
+  },
+  {
+   "id": "1vCqClcWSEiIGQ8IjkSfBd",
+   "date": "2026-12-07",
+   "name": "רוקד כל כך יפה",
+   "artist": "ליעד מאיר",
+   "part": "middle",
+   "keys": [
+    "t:רוקד כל כך יפה",
+    "i:IL5842662766",
+    "s:ליעד מאיר|rkdklkp"
+   ]
+  },
+  {
+   "id": "79RJg6MqIJlBuedcMqB9F0",
+   "date": "2026-12-07",
+   "name": "My Body Isn't Ready",
+   "artist": "sombr",
+   "part": "middle",
+   "keys": [
+    "t:my body isnt ready",
+    "i:USWB12602270",
+    "s:sombr|mbdsntrd"
+   ]
+  },
+  {
+   "id": "7tICCrK3CcyRFKza7yrR0z",
+   "date": "2026-12-07",
+   "name": "Homewrecker",
+   "artist": "sombr",
+   "part": "middle",
+   "keys": [
+    "t:homewrecker",
+    "i:USWB12600102",
+    "s:sombr|mbrkr"
+   ]
+  }
+ ]
 }
