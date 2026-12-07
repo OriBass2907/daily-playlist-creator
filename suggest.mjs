@@ -11,6 +11,8 @@ import fs from "node:fs";
 
 const DPC = globalThis.DPC;
 const TARGET = 18, MAX_PER_ARTIST = 2, MAX_NEW_ARTISTS = 6, MAX_WEEKS_ON_CHART = 52;
+// holiday songs and soundtrack cuts chart for a few weeks but do not suit a regular evening
+const SEASONAL = /christmas|xmas|navidad|santa|jingle|mistletoe|snow|holiday|\bOST\b|soundtrack|original score|from .*(the album|film|movie|series)|GTA/i;
 const UPDATE_NAME = "simcha update";
 const CHARTS = [["Israel", "https://kworb.net/spotify/country/il_weekly.html"], ["Global", "https://kworb.net/spotify/country/global_weekly.html"]];
 const HISTORY = "suggestions/history.json", REPORT = "suggestions/latest.md";
@@ -106,8 +108,9 @@ const seen = new Set(), cands = [];
 for (const r of rows.sort((a, b) => a.pos - b.pos || (a.chart === "Israel" ? -1 : 1))) {
   if (seen.has(r.id) || knownIds.has(r.id) || r.weeks > MAX_WEEKS_ON_CHART) continue;
   seen.add(r.id);
+  // a worldwide hit counts only when its main artist is really part of the bar's sound (3+ songs in the sources)
+  if (r.chart !== "Israel" && ((w => w ? w.start + w.middle : 0)(where.get(r.artists[0])) < 3)) continue;
   const fit = r.artists.map(a => where.get(a)).filter(Boolean);
-  if (!fit.length && r.chart !== "Israel") continue;
   const s = fit.reduce((a, w) => ({start: a.start + w.start, middle: a.middle + w.middle}), {start: 0, middle: 0});
   cands.push({...r, knownArtist: fit.length > 0, weight: s.start + s.middle, part: s.start / start.length > s.middle / middle.length ? "start" : "middle"});
 }
@@ -124,6 +127,7 @@ for (const c of cands) {
   if (c.artists.some(a => (perArtist.get(a) || 0) >= MAX_PER_ARTIST)) continue;
   let t;
   try { t = trackOf(await sp.call("GET", `/tracks/${c.id}`)); } catch (e) { console.log(`skip ${c.id}: ${e.message.slice(0, 80)}`); continue; }
+  if (SEASONAL.test(t.name)) continue;
   if (DPC.songKeys(t).some(k => keys.has(k))) continue;   // same song under another title or version
   DPC.songKeys(t).forEach(k => keys.add(k));
   c.artists.forEach(a => perArtist.set(a, (perArtist.get(a) || 0) + 1));
