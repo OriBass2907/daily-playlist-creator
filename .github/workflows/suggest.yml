@@ -1,0 +1,40 @@
+name: Weekly new songs for Simcha Update
+on:
+  schedule:
+    # Sunday morning Israel time, with later tries in case GitHub's timer is late or skips one;
+    # suggest.mjs runs once a week only, so extra tries do nothing.
+    - cron: "17 4,8,12 * * 0"
+    - cron: "17 6 * * 1"
+  workflow_dispatch:   # "Run workflow" button: add this week's ideas now
+  push:                # TEMPORARY test runs from the work branch (removed before merging)
+    branches: [claude/project-thread-1gdkfv]
+    paths: [suggest.mjs, .github/workflows/suggest.yml]
+permissions:
+  contents: write
+concurrency: daily-playlist
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Add new songs from the charts to Simcha Update
+        run: node suggest.mjs
+        env:
+          DPC_KEY: ${{ secrets.DPC_KEY }}
+          DPC_KEY_2: ${{ secrets.DPC_KEY_2 }}
+          DPC_KEY_3: ${{ secrets.DPC_KEY_3 }}
+          DPC_KEY_4: ${{ secrets.DPC_KEY_4 }}
+          DPC_KEY_5: ${{ secrets.DPC_KEY_5 }}
+          FORCE: ${{ github.event_name != 'schedule' }}
+          DRY: ${{ github.event_name == 'push' && !contains(github.event.head_commit.message, '[add]') }}
+      - name: Save the list of suggested songs
+        run: |
+          git config user.name "daily-playlist-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A suggestions
+          git diff --cached --quiet || git commit -m "Weekly song ideas $(TZ=Asia/Jerusalem date +%F)"
+          for i in 1 2 3; do git pull --rebase -q && git push -q && exit 0; sleep 5; done; exit 1
