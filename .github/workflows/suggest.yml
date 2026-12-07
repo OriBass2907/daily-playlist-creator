@@ -6,9 +6,6 @@ on:
     - cron: "17 4,8,12 * * 0"
     - cron: "17 6 * * 1"
   workflow_dispatch:   # "Run workflow" button: add this week's ideas now
-  push:                # TEMPORARY test runs from the work branch (removed before merging)
-    branches: [claude/project-thread-1gdkfv]
-    paths: [suggest.mjs, .github/workflows/suggest.yml]
 permissions:
   contents: write
 concurrency: daily-playlist
@@ -30,7 +27,6 @@ jobs:
           DPC_KEY_4: ${{ secrets.DPC_KEY_4 }}
           DPC_KEY_5: ${{ secrets.DPC_KEY_5 }}
           FORCE: ${{ github.event_name != 'schedule' }}
-          DRY: ${{ github.event_name == 'push' && !contains(github.event.head_commit.message, '[add]') }}
       - name: Save the list of suggested songs
         run: |
           git config user.name "daily-playlist-bot"
