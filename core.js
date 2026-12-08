@@ -511,6 +511,22 @@ function datedPlaylists(mine) {
     .filter(Boolean).sort((a, b) => b.iso.localeCompare(a.iso));
 }
 
+// Every playlist the generator made (mine, dated, with its weekday name or its description/tag) goes private,
+// including older ones made before this rule. A failure here never fails the run.
+const isGenerated = (p, me) => p.owner && p.owner.id === me && /\d{2}\.\d{2}\.\d{4}/.test(p.name || "") &&
+  (WEEKDAYS.some(w => (p.name || "").startsWith(w)) || /⚙|נבנה באהבה/.test(String(p.description || "")));
+async function makePrivate(sp, me, keepId, step = () => {}) {
+  let n = 0;
+  try {
+    for (const p of await sp.myPlaylists()) {
+      if (p.id === keepId || !isGenerated(p, me) || p.public === false) continue;
+      try { await sp.call("PUT", `/playlists/${p.id}`, {public: false}); n++; } catch (e) { /* skip */ }
+    }
+    if (n) step(`${n} פלייליסטים ישנים הפכו לפרטיים`);
+  } catch (e) { /* not important enough to fail the run */ }
+  return n;
+}
+
 // ------------------------------------------------------------ today's playlist, read only (nothing is created or changed)
 async function today(c, token) {
   const d = israelNow(), sp = new Spotify(token), name = playlistName(c, d);
@@ -535,7 +551,7 @@ async function run(c, token, opts = {}) {
       try { await sp.call("DELETE", `/playlists/${id}/followers`); step("הוסר פלייליסט כפול של היום"); } catch (e) { /* already gone */ }
     }
   };
-  if (opts.onlyIfMissing && todays) { if (!opts.dry) await removeExtras(todays.id, todaysAll); return {existed: true, link: "https://open.spotify.com/playlist/" + todays.id, tracks: [], warnings: []}; }
+  if (opts.onlyIfMissing && todays) { if (!opts.dry) { await removeExtras(todays.id, todaysAll); if (todays.public !== false) try { await sp.call("PUT", `/playlists/${todays.id}`, {public: false}); } catch (e) {} await makePrivate(sp, me, todays.id, step); } return {existed: true, link: "https://open.spotify.com/playlist/" + todays.id, tracks: [], warnings: []}; }
   const prev = datedPlaylists(mine).find(p => p.iso < d.iso);
   const yesterday = prev ? await sp.playlistTracks(prev.id) : [];
   // the playlists of the last ROTATE_DAYS days: when each song last played (rotation),
@@ -581,8 +597,9 @@ async function run(c, token, opts = {}) {
     step("שומר בספוטיפיי…");
     const desc = describe(c);
     let pid = todays && todays.id;
-    if (pid) await sp.call("PUT", `/playlists/${pid}`, {description: desc});
-    else pid = (await sp.call("POST", "/me/playlists", {name, description: desc, public: !!c.public})).id;
+    // Ori (2026-12-08): every playlist the generator makes is private
+    if (pid) await sp.call("PUT", `/playlists/${pid}`, {description: desc, public: false});
+    else pid = (await sp.call("POST", "/me/playlists", {name, description: desc, public: false})).id;
     await sp.setItems(pid, tracks.map(t => t.uri));
     link = "https://open.spotify.com/playlist/" + pid;
     // remove any second playlist for today (an older duplicate, or one made at the same moment elsewhere).
@@ -595,6 +612,7 @@ async function run(c, token, opts = {}) {
       return {existed: true, link: "https://open.spotify.com/playlist/" + other.id, tracks: [], warnings: []};
     }
     await removeExtras(pid, now);
+    await makePrivate(sp, me, pid, step);
   }
   return {tracks, warnings, link, dry: !!opts.dry, existed: false, learned: learned && {...learned, text: describeCurve(learned.curve)}};
 }
