@@ -13,6 +13,10 @@
   {
    "date": "2026-12-07",
    "added": 18
+  },
+  {
+   "date": "2026-12-13",
+   "added": 18
   }
  ],
  "songs": [
@@ -226,6 +230,221 @@
     "t:homewrecker",
     "i:USWB12600102",
     "s:sombr|mbrkr"
+   ]
+  },
+  {
+   "id": "2iXmGGSbPmDaewdGziPLtS",
+   "date": "2026-12-13",
+   "name": "אולפנה של צביה",
+   "artist": "מור",
+   "part": "start",
+   "keys": [
+    "t:אולפנה של צביה",
+    "i:IL7192600941",
+    "s:מור|lpnslsb"
+   ]
+  },
+  {
+   "id": "5ogS9Gv62PA9a8h3nL2bEX",
+   "date": "2026-12-13",
+   "name": "אבל את",
+   "artist": "מאיר בנאי, אביתר בנאי",
+   "part": "start",
+   "keys": [
+    "t:אבל את",
+    "i:IL1042504761"
+   ]
+  },
+  {
+   "id": "0382guPH5wzOg7MDrYH7D0",
+   "date": "2026-12-13",
+   "name": "01",
+   "artist": "איתי לוי",
+   "part": "start",
+   "keys": [
+    "t:01",
+    "i:IL7192600423"
+   ]
+  },
+  {
+   "id": "4KW51qbOoFjf0NQVfhnIUZ",
+   "date": "2026-12-13",
+   "name": "08",
+   "artist": "איתי לוי",
+   "part": "start",
+   "keys": [
+    "t:08",
+    "i:IL7192600430"
+   ]
+  },
+  {
+   "id": "14b2CiDmRjVaZjpIULxPNx",
+   "date": "2026-12-13",
+   "name": "שונא את תל אביב",
+   "artist": "אושר כהן",
+   "part": "start",
+   "keys": [
+    "t:שונא את תל אביב",
+    "i:IL7532613154",
+    "s:אושר כהן|sntlb"
+   ]
+  },
+  {
+   "id": "4Nx17F3hhny6jw0CMOUQ65",
+   "date": "2026-12-13",
+   "name": "קאט לדבר הבא",
+   "artist": "נדב חנציס",
+   "part": "middle",
+   "keys": [
+    "t:קאט לדבר הבא",
+    "i:IL1012602267",
+    "s:נדב חנציס|ktldbrb"
+   ]
+  },
+  {
+   "id": "6JPlSTk7mpboMx3VRxiFTC",
+   "date": "2026-12-13",
+   "name": "אהבה ראשונה",
+   "artist": "נדב חנציס",
+   "part": "middle",
+   "keys": [
+    "t:אהבה ראשונה",
+    "i:IL1012600413",
+    "s:נדב חנציס|brsn"
+   ]
+  },
+  {
+   "id": "5W8FripY28nqThH37zmSHn",
+   "date": "2026-12-13",
+   "name": "לא שבת ולא שלום",
+   "artist": "מור",
+   "part": "middle",
+   "keys": [
+    "t:לא שבת ולא שלום",
+    "i:IL7192600938",
+    "s:מור|lsbtlslm"
+   ]
+  },
+  {
+   "id": "3E8a4zr8OUM4MIU7t9SGI7",
+   "date": "2026-12-13",
+   "name": "נווה הדרים",
+   "artist": "ששון איפרם שאולוב",
+   "part": "middle",
+   "keys": [
+    "t:נווה הדרים",
+    "i:FR96X2674658",
+    "s:ששון איפרם שאולוב|ndrm"
+   ]
+  },
+  {
+   "id": "3CdPL5qF03DtSPZMhECaqu",
+   "date": "2026-12-13",
+   "name": "בן 32",
+   "artist": "עומר אדם",
+   "part": "middle",
+   "keys": [
+    "t:בן 32",
+    "i:IL1012600632",
+    "s:עומר אדם|bn32"
+   ]
+  },
+  {
+   "id": "7bxaFZ1O3cHkgLKMsdC3xR",
+   "date": "2026-12-13",
+   "name": "Loser",
+   "artist": "Tame Impala",
+   "part": "middle",
+   "keys": [
+    "t:loser",
+    "i:USQX92504224"
+   ]
+  },
+  {
+   "id": "3IQz49JrOqwhWoSF62zMgW",
+   "date": "2026-12-13",
+   "name": "מחזיק לך את היד",
+   "artist": "אייל גולן",
+   "part": "middle",
+   "keys": [
+    "t:מחזיק לך את היד",
+    "i:IL1012600763",
+    "s:אייל גולן|mzklktd"
+   ]
+  },
+  {
+   "id": "6jG3OmapjEN38Q1UCA6CJI",
+   "date": "2026-12-13",
+   "name": "אורות כחולים",
+   "artist": "עומר אדם",
+   "part": "middle",
+   "keys": [
+    "t:אורות כחולים",
+    "i:IL1012600625",
+    "s:עומר אדם|rtklm"
+   ]
+  },
+  {
+   "id": "33hekXUB91e5KbiYT1ZxJU",
+   "date": "2026-12-13",
+   "name": "המלך בשדה",
+   "artist": "בר צברי, שולי רנד",
+   "part": "middle",
+   "keys": [
+    "t:המלך בשדה",
+    "i:IL5842555091",
+    "s:בר צברי|mlkbsd",
+    "s:שולי רנד|mlkbsd"
+   ]
+  },
+  {
+   "id": "1Si6Jt7V8aieROWYeBJcTm",
+   "date": "2026-12-13",
+   "name": "רוצי ילדה",
+   "artist": "אודיה",
+   "part": "middle",
+   "keys": [
+    "t:רוצי ילדה",
+    "i:IL7532613647",
+    "s:אודיה|rsld"
+   ]
+  },
+  {
+   "id": "7e4zDInS6tA2jwzphvs2Ay",
+   "date": "2026-12-13",
+   "name": "Jamaican (Bam Bam)",
+   "artist": "HUGEL, SOLTO (FR)",
+   "part": "middle",
+   "keys": [
+    "t:jamaican",
+    "i:ITFGO2500099",
+    "s:hugel|gmkn",
+    "s:solto (fr)|gmkn"
+   ]
+  },
+  {
+   "id": "31VLQciLv1PbK2IJUtXLgj",
+   "date": "2026-12-13",
+   "name": "לורו פיאנה",
+   "artist": "רואי אדם",
+   "part": "middle",
+   "keys": [
+    "t:לורו פיאנה",
+    "i:IL1012502587",
+    "s:רואי אדם|lrpn"
+   ]
+  },
+  {
+   "id": "6EuV78LSE0PCdmYvVklGD7",
+   "date": "2026-12-13",
+   "name": "ואני בחסדך בטחתי",
+   "artist": "אודיה, בן צור",
+   "part": "middle",
+   "keys": [
+    "t:ואני בחסדך בטחתי",
+    "i:IL7532613645",
+    "s:אודיה|nbsdkbt",
+    "s:בן צור|nbsdkbt"
    ]
   }
  ]
