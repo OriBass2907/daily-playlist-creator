@@ -1,0 +1,16 @@
+name: One-off source stats
+on:
+  push:
+    branches: [claude/project-thread-dkipqc]
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: node stats.mjs
+        env:
+          DPC_KEY: ${{ secrets.DPC_KEY }}
