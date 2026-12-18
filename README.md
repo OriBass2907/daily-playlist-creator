@@ -25,3 +25,13 @@ In the app, "הפעל יצירה אוטומטית" signs in to Spotify separatel
 secret `DPC_KEY`. Spotify requires signing in again every 6 months; the app shows the date.
 
 Spotify app settings: the Redirect URI `https://oribass2907.github.io/daily-playlist-creator/` must be listed.
+
+## Exact BPM from djay Pro
+
+djay Pro measures the BPM of every song it analyzes. `tools/djay_bpm.py` reads djay's library on the Mac
+(`~/Music/djay/djay Media Library.djayMediaLibrary`, a copy, so djay can stay open) and writes `bpm/djay.json`.
+When BPM control is on, `core.js` gives a song djay's BPM when its Spotify id or ISRC matches, or the same artist
+has the same title in the same version (remixes and live takes keep their own BPM); otherwise the online BPM is used.
+
+Refresh ("עדכן BPM"): after djay has analyzed new songs, run `python3 tools/djay_bpm.py` on the Mac and commit `bpm/djay.json`.
+Most songs match by Spotify id once djay has analyzed the Spotify tracks of Simcha Start and Simcha MIddle themselves.
