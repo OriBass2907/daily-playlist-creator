@@ -270,6 +270,63 @@ async function fetchTempos(tracks, step) {
     t.lift = liftOf(f);
   }
 }
+// ------------------------------------------------------------ exact BPM from djay Pro
+// djay measures the BPM of every song it analyzes. tools/djay_bpm.py (run on the Mac, "עדכן BPM") writes those into
+// bpm/djay.json as [title, artist, isrc, spotify id, bpm]. A song gets djay's BPM when its Spotify id or ISRC matches,
+// or the same artist has a song with the same title (by consonants, so Hebrew/English spellings meet) and the same
+// version (a remix or live take has its own BPM). Titles djay saw with two clearly different BPMs are not used.
+const VERSION_WORDS = ["remix", "rmx", "mix", "edit", "bootleg", "mashup", "mash", "rework", "flip", "vip", "extended", "acapella",
+  "instrumental", "cover", "live", "unplugged", "acoustic", "acostic", "רמיקס", "לייב", "אנפלאגד", "קאבר"];
+function versionOf(title) {
+  const words = title.toLowerCase().replace(/radio edit|original mix|remaster(ed)?( \d{4})?/g, " ").split(/[^\p{L}\p{N}]+/u);
+  return [...new Set(words.filter(w => VERSION_WORDS.includes(w)).map(w => w === "rmx" || w === "רמיקס" ? "remix" : w === "mash" ? "mashup"
+    : w === "לייב" ? "live" : w === "אנפלאגד" ? "unplugged" : w === "קאבר" ? "cover" : w))].sort().join("+");
+}
+const djayArtists = a => a.split(/\s*(?:,|&|\+|\/|\bx\b|\band\b|\bvs\.?|\bfeat\.?|\bft\.?|\bwith\b)\s*/iu).map(skeleton).filter(x => x.length >= 2);
+function djayKeys(title, artist) {
+  const cut = title.indexOf(" - ");   // djay titles are often "Artist - Title (Remix)"
+  if (cut > 0 && artist && skeleton(title.slice(0, cut)) === skeleton(artist)) title = title.slice(cut + 3);
+  const sk = skeleton(title), v = versionOf(title);
+  return sk.length >= 3 ? djayArtists(artist).map(a => a + "|" + sk + "|" + v) : [];
+}
+const sameBpm = (a, b) => [a, a / 2, a * 2].some(x => Math.abs(x - b) <= b * 0.04);
+function djayIndex(file) {
+  const byId = new Map(), byIsrc = new Map(), byKey = new Map();
+  for (const [title, artist, isrc, id, bpm] of file.rows || []) {
+    if (id) byId.set(id, bpm);
+    if (isrc) byIsrc.set(isrc.toUpperCase(), bpm);
+    for (const k of djayKeys(title, artist)) {
+      const was = byKey.get(k);
+      byKey.set(k, was === undefined || (was !== null && sameBpm(was, bpm)) ? (was ?? bpm) : null);   // null = djay disagrees with itself
+    }
+  }
+  return {byId, byIsrc, byKey, updated: file.updated};
+}
+let djayCache = null;
+async function loadDjay() {
+  if (djayCache) return djayCache;
+  try {
+    let text;
+    if (typeof window === "undefined") text = (await import("node:fs")).readFileSync("bpm/djay.json", "utf8");
+    else { const r = await fetch("bpm/djay.json", {cache: "no-cache"}); if (!r.ok) return null; text = await r.text(); }
+    return (djayCache = djayIndex(JSON.parse(text)));
+  } catch (e) { return null; }   // no djay file: the online BPM is used as before
+}
+function djayBpm(idx, t) {
+  const id = t.uri.split(":")[2];
+  if (idx.byId.has(id)) return idx.byId.get(id);
+  if (t.isrc && idx.byIsrc.has(t.isrc.toUpperCase())) return idx.byIsrc.get(t.isrc.toUpperCase());
+  for (const k of djayKeys(t.name, t.artist)) { const b = idx.byKey.get(k); if (b) return b; }
+  return null;
+}
+// djay's BPM wins over the online one. Returns how many songs got it.
+async function applyDjay(tracks, step) {
+  const idx = await loadDjay(); if (!idx) return 0;
+  let n = 0;
+  for (const t of tracks) { const b = djayBpm(idx, t); if (b) { t.bpm = b; t.bpm_from = "djay"; n++; } }
+  step && step(`BPM מ־djay: ${n} מתוך ${tracks.length} שירים`);
+  return n;
+}
 // "How lifted" a song feels: energetic, danceable, not acoustic. 0 = calm and soft, 1 = peak of the night.
 function liftOf(f) {
   if (f.energy == null) return null;
@@ -562,6 +619,7 @@ async function run(c, token, opts = {}) {
     for (const u of c.learn_from) { try { refs.push(await sp.playlistTracks(playlistId(u))); } catch (e) { /* skip a playlist we can't read */ } }
   }
   if (bpmOn(c) || c.learn) await fetchTempos([...earlyPool, ...latePool, ...refs.flat()], step);
+  if (bpmOn(c)) await applyDjay([...earlyPool, ...latePool], step);
   if (c.learn) {
     // no examples given: the two source playlists, back to back, are one evening
     learned = learnCurve(refs.length ? refs : [[...earlyPool, ...latePool]]);
@@ -620,6 +678,6 @@ async function pullSettings(token) {
   return null;
 }
 
-root.DPC = {describe, spaceArtists, hebrewPattern, maxHeRun, bpmOn, fetchTempos, riseOrder, learnCurve, curveOrder, describeCurve, liftOf, fitsRange, CLIENT_ID, SCOPES, API, DAY_KEYS, WEEKDAYS, DEFAULTS, tokenRequest, Spotify, playlistId, encodeTag, decodeTag,
+root.DPC = {describe, djayIndex, djayBpm, applyDjay, loadDjay, spaceArtists, hebrewPattern, maxHeRun, bpmOn, fetchTempos, riseOrder, learnCurve, curveOrder, describeCurve, liftOf, fitsRange, CLIENT_ID, SCOPES, API, DAY_KEYS, WEEKDAYS, DEFAULTS, tokenRequest, Spotify, playlistId, encodeTag, decodeTag,
   markHebrew, normTitle, songKeys, build, israelNow, playlistName, isSkipDay, run, today, pushSettings, pullSettings, pad};
 })(typeof window !== "undefined" ? window : globalThis);
