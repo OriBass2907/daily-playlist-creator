@@ -17,6 +17,10 @@
   {
    "date": "2026-12-13",
    "added": 18
+  },
+  {
+   "date": "2026-12-20",
+   "added": 18
   }
  ],
  "songs": [
@@ -445,6 +449,222 @@
     "i:IL7532613645",
     "s:אודיה|nbsdkbt",
     "s:בן צור|nbsdkbt"
+   ]
+  },
+  {
+   "id": "6MG1IJFvf8OoZRRUTFMEAa",
+   "date": "2026-12-20",
+   "name": "לב לבן",
+   "artist": "שולי רנד",
+   "part": "start",
+   "keys": [
+    "t:לב לבן",
+    "i:IL1042508541",
+    "s:שולי רנד|lblbn"
+   ]
+  },
+  {
+   "id": "4hq2uY5Ak8kIVgNbZ0r8xM",
+   "date": "2026-12-20",
+   "name": "בכל יום שאיבדתי אותך",
+   "artist": "אושר כהן",
+   "part": "start",
+   "keys": [
+    "t:בכל יום שאיבדתי אותך",
+    "i:IL7532613152",
+    "s:אושר כהן|bklmsbdtk"
+   ]
+  },
+  {
+   "id": "6wHzsXtcX4vVSV91pd4vdD",
+   "date": "2026-12-20",
+   "name": "לא קונה אותי / כל העיר יודעת - Live",
+   "artist": "איתי לוי, מור",
+   "part": "start",
+   "keys": [
+    "t:לא קונה אותי כל העיר יודעת",
+    "i:IL7192601982",
+    "s:איתי לוי|lkntklrdt",
+    "s:מור|lkntklrdt"
+   ]
+  },
+  {
+   "id": "2xAqhLA6P8fumMV3tAezFz",
+   "date": "2026-12-20",
+   "name": "יום מוזר",
+   "artist": "מור",
+   "part": "start",
+   "keys": [
+    "t:יום מוזר",
+    "i:IL7192600936"
+   ]
+  },
+  {
+   "id": "3GoD2nHjNeuhVsUm6Z50VV",
+   "date": "2026-12-20",
+   "name": "בשעות הבודדות",
+   "artist": "איתי לוי",
+   "part": "start",
+   "keys": [
+    "t:בשעות הבודדות",
+    "i:IL7192600213",
+    "s:איתי לוי|bstbdt"
+   ]
+  },
+  {
+   "id": "4rQOpu34WFMZFGaoHcO8d0",
+   "date": "2026-12-20",
+   "name": "אני לא מפסיק להתרגש ממך",
+   "artist": "דני רובס",
+   "part": "start",
+   "keys": [
+    "t:אני לא מפסיק להתרגש ממך",
+    "i:IL2351302099",
+    "s:דני רובס|nlmpskltrgsmk"
+   ]
+  },
+  {
+   "id": "3BovdzfaX4jb5KFQwoPfAw",
+   "date": "2026-12-20",
+   "name": "Beat It",
+   "artist": "Michael Jackson",
+   "part": "start",
+   "keys": [
+    "t:beat it",
+    "i:USSM19902990"
+   ]
+  },
+  {
+   "id": "3xODXJxwLBfne8LoD4PNtk",
+   "date": "2026-12-20",
+   "name": "קומראן",
+   "artist": "אופק אדנק",
+   "part": "middle",
+   "keys": [
+    "t:קומראן",
+    "i:IL5842663686",
+    "s:אופק אדנק|kmrn"
+   ]
+  },
+  {
+   "id": "4DAwc04XQCOGDDHZ6trCbK",
+   "date": "2026-12-20",
+   "name": "אביצ'י",
+   "artist": "נדב חנציס",
+   "part": "middle",
+   "keys": [
+    "t:אביצי",
+    "i:IL1012601282"
+   ]
+  },
+  {
+   "id": "0t582uQTn3RevdsczzVMVk",
+   "date": "2026-12-20",
+   "name": "עברו חודשיים / שחור לבן - Live",
+   "artist": "אגם בוחבוט, יאנג בוטה ",
+   "part": "middle",
+   "keys": [
+    "t:עברו חודשיים שחור לבן",
+    "i:IL7192602203",
+    "s:אגם בוחבוט|brdsmsrlbn",
+    "s:יאנג בוטה|brdsmsrlbn"
+   ]
+  },
+  {
+   "id": "3IGeTg6zodZUVUNHp7bfmk",
+   "date": "2026-12-20",
+   "name": "סוד הנעורים",
+   "artist": "יאנג בוטה ",
+   "part": "middle",
+   "keys": [
+    "t:סוד הנעורים",
+    "i:IL7192601419",
+    "s:יאנג בוטה|sdnrm"
+   ]
+  },
+  {
+   "id": "2VEqyZc5O4f1KYUVzK7kdH",
+   "date": "2026-12-20",
+   "name": "אם לא את",
+   "artist": "התאומים",
+   "part": "middle",
+   "keys": [
+    "t:אם לא את",
+    "i:IL1012602171"
+   ]
+  },
+  {
+   "id": "0XN0qo1SvJeiiV6yoPP85V",
+   "date": "2026-12-20",
+   "name": "לופ שלא נגמר",
+   "artist": "עדן בן זקן",
+   "part": "middle",
+   "keys": [
+    "t:לופ שלא נגמר",
+    "i:IL7532613447",
+    "s:עדן בן זקן|lpslngmr"
+   ]
+  },
+  {
+   "id": "0Vjivbl7zovvspAxAiDj3C",
+   "date": "2026-12-20",
+   "name": "עברו חודשיים",
+   "artist": "אגם בוחבוט, גל אדם",
+   "part": "middle",
+   "keys": [
+    "t:עברו חודשיים",
+    "i:IL5842028164",
+    "s:אגם בוחבוט|brdsm",
+    "s:גל אדם|brdsm"
+   ]
+  },
+  {
+   "id": "24k3GH9lC4rDIhvUyA5mAP",
+   "date": "2026-12-20",
+   "name": "ילדה משוגעת",
+   "artist": "רואי אדם",
+   "part": "middle",
+   "keys": [
+    "t:ילדה משוגעת",
+    "i:IL1012502215",
+    "s:רואי אדם|ldmsgt"
+   ]
+  },
+  {
+   "id": "4ml1tecvYSfbETHZXVmXkH",
+   "date": "2026-12-20",
+   "name": "פלאזה אתנה",
+   "artist": "עומר אדם",
+   "part": "middle",
+   "keys": [
+    "t:פלאזה אתנה",
+    "i:IL1012600623",
+    "s:עומר אדם|plztn"
+   ]
+  },
+  {
+   "id": "64bfvxCPzxyljgC4aPi4vu",
+   "date": "2026-12-20",
+   "name": "משפחה וכבוד",
+   "artist": "עומר אדם",
+   "part": "middle",
+   "keys": [
+    "t:משפחה וכבוד",
+    "i:IL1012600622",
+    "s:עומר אדם|mspkbd"
+   ]
+  },
+  {
+   "id": "44t8ofCDsaORHScldYd4mX",
+   "date": "2026-12-20",
+   "name": "דרך העושים מאהבה",
+   "artist": "ישי ריבו, Zusha",
+   "part": "new",
+   "keys": [
+    "t:דרך העושים מאהבה",
+    "i:GB2DY2610187",
+    "s:ישי ריבו|drksmb",
+    "s:zusha|drksmb"
    ]
   }
  ]
