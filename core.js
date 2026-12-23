@@ -41,7 +41,7 @@ class Spotify {
       if (r.status === 429) { await new Promise(res => setTimeout(res, (+r.headers.get("Retry-After") || 3) * 1000 + 1000)); continue; }
       if (method === "GET" && r.status >= 500 && i < 2) { await new Promise(res => setTimeout(res, 2000)); continue; }   // Spotify's brief 5xx hiccups
       const txt = await r.text();
-      if (!r.ok) throw new Error("שגיאה מספוטיפיי " + r.status + ": " + txt.slice(0, 300));
+      if (!r.ok) { const e = new Error("שגיאה מספוטיפיי " + r.status + ": " + txt.slice(0, 300)); e.status = r.status; throw e; }
       return txt ? JSON.parse(txt) : {};
     }
     throw new Error("ספוטיפיי עמוס כרגע. נסה שוב בעוד דקה.");
@@ -59,6 +59,20 @@ class Spotify {
       url = page.next;
     }
     return out;
+  }
+  // Spotify can keep listing a playlist for a while after it was deleted; asking for it then answers 404.
+  async exists(pid) {
+    try { await this.call("GET", `/playlists/${pid}/items?limit=1`); return true; }
+    catch (e) { if (e.status === 404) return false; throw e; }
+  }
+  async tracksIfExists(pid) {
+    try { return await this.playlistTracks(pid); } catch (e) { if (e.status === 404) return null; throw e; }
+  }
+  // a source playlist must be there: say which one is missing instead of a bare 404
+  async sourceTracks(ref, label) {
+    const items = await this.tracksIfExists(playlistId(ref));
+    if (!items) throw new Error(`פלייליסט המקור "${label}" לא נמצא בספוטיפיי. בדוק שהוא לא נמחק ושהקישור אליו בהגדרות נכון.`);
+    return items;
   }
   async myPlaylists() {
     const out = []; let url = "/me/playlists?limit=50";
@@ -572,9 +586,11 @@ function datedPlaylists(mine) {
 async function today(c, token) {
   const d = israelNow(), sp = new Spotify(token), name = playlistName(c, d);
   const me = (await sp.call("GET", "/me")).id;
-  const p = (await sp.myPlaylists()).find(p => p.owner && p.owner.id === me && (p.name === name || ((p.name || "").includes(d.stamp) && String(p.description || "").includes("⚙"))));
-  if (!p) return {name, found: false, tracks: []};
-  return {name: p.name, found: true, link: "https://open.spotify.com/playlist/" + p.id, tracks: markHebrew(await sp.playlistTracks(p.id), c)};
+  for (const p of (await sp.myPlaylists()).filter(p => p.owner && p.owner.id === me && (p.name === name || ((p.name || "").includes(d.stamp) && String(p.description || "").includes("⚙"))))) {
+    const items = await sp.tracksIfExists(p.id);
+    if (items) return {name: p.name, found: true, link: "https://open.spotify.com/playlist/" + p.id, tracks: markHebrew(items, c)};
+  }
+  return {name, found: false, tracks: []};
 }
 
 // ------------------------------------------------------------ one run
@@ -586,15 +602,19 @@ async function run(c, token, opts = {}) {
   // One playlist per date (Ori's rule): today's = my playlist with today's name, or a generator playlist with today's date.
   const me = (await sp.call("GET", "/me")).id;
   const isToday = p => p.owner && p.owner.id === me && (p.name === name || ((p.name || "").includes(d.stamp) && String(p.description || "").includes("⚙")));
-  const todaysAll = mine.filter(isToday), todays = todaysAll[0];
+  const existing = async list => { const out = []; for (const p of list) if (await sp.exists(p.id)) out.push(p); return out; };
+  const todaysAll = await existing(mine.filter(isToday)), todays = todaysAll[0];
   const removeExtras = async (keep, list) => {
     for (const id of new Set(list.map(p => p.id))) if (id !== keep) {
       try { await sp.call("DELETE", `/playlists/${id}/followers`); step("הוסר פלייליסט כפול של היום"); } catch (e) { /* already gone */ }
     }
   };
   if (opts.onlyIfMissing && todays) { if (!opts.dry) await removeExtras(todays.id, todaysAll); return {existed: true, link: "https://open.spotify.com/playlist/" + todays.id, tracks: [], warnings: []}; }
-  const prev = datedPlaylists(mine).find(p => p.iso < d.iso);
-  const yesterday = prev ? await sp.playlistTracks(prev.id) : [];
+  let prev = null, yesterday = [];
+  for (const p of datedPlaylists(mine).filter(p => p.iso < d.iso)) {
+    const items = await sp.tracksIfExists(p.id);
+    if (items) { prev = p; yesterday = items; break; }
+  }
   // the playlists of the last ROTATE_DAYS days: when each song last played (rotation),
   // and the 6 days before today (with today's, that is a 7-day week) for the twice-a-week rule
   const daysBefore = n => new Date(Date.parse(d.iso + "T12:00:00Z") - n * 86400000).toISOString().slice(0, 10);
@@ -603,14 +623,15 @@ async function run(c, token, opts = {}) {
   const seen = new Set();   // Spotify sometimes lists the same playlist twice
   step("בודק אילו שירים התנגנו לאחרונה…");
   for (const p of datedPlaylists(mine).filter(p => p.iso < d.iso && p.iso >= rotateFrom && p.owner && p.owner.id === me && !seen.has(p.id) && seen.add(p.id))) {
-    const items = p.id === (prev && prev.id) ? yesterday : await sp.playlistTracks(p.id);
+    const items = p.id === (prev && prev.id) ? yesterday : await sp.tracksIfExists(p.id);
+    if (!items) continue;   // deleted in Spotify but still listed
     if (p.iso >= weekAgo) week.push(...items);
     const ago = Math.round((Date.parse(d.iso) - Date.parse(p.iso)) / 86400000);
     for (const t of items) for (const k of songKeys(t)) if (!lastPlayed.has(k) || lastPlayed.get(k) > ago) lastPlayed.set(k, ago);
   }
   step("קורא את פלייליסטי המקור…");
-  const earlyPool = markHebrew(await sp.playlistTracks(playlistId(c.early_playlist)), c);
-  const latePool = markHebrew(await sp.playlistTracks(playlistId(c.late_playlist)), c);
+  const earlyPool = markHebrew(await sp.sourceTracks(c.early_playlist, "תחילת ערב"), c);
+  const latePool = markHebrew(await sp.sourceTracks(c.late_playlist, "אמצע ערב ומעלה"), c);
   if (!earlyPool.length && !latePool.length) throw new Error("שני פלייליסטי המקור ריקים. הם צריכים להיות פלייליסטים שלך או שאתה שותף בהם.");
   let learned = null;
   const refs = [];
@@ -639,13 +660,19 @@ async function run(c, token, opts = {}) {
     step("שומר בספוטיפיי…");
     const desc = describe(c);
     let pid = todays && todays.id;
-    if (pid) await sp.call("PUT", `/playlists/${pid}`, {description: desc});
-    else pid = (await sp.call("POST", "/me/playlists", {name, description: desc, public: !!c.public})).id;
-    await sp.setItems(pid, tracks.map(t => t.uri));
+    const uris = tracks.map(t => t.uri);
+    if (pid) {
+      try { await sp.call("PUT", `/playlists/${pid}`, {description: desc}); await sp.setItems(pid, uris); }
+      catch (e) { if (e.status !== 404) throw e; pid = null; }   // today's playlist was deleted meanwhile: make a new one
+    }
+    if (!pid) {
+      pid = (await sp.call("POST", "/me/playlists", {name, description: desc, public: !!c.public})).id;
+      await sp.setItems(pid, uris);
+    }
     link = "https://open.spotify.com/playlist/" + pid;
     // remove any second playlist for today (an older duplicate, or one made at the same moment elsewhere).
     // "Remove" = unfollow, like deleting in the Spotify app; it can be restored at spotify.com/account/recover-playlists
-    const now = [...todaysAll, ...(await sp.myPlaylists()).filter(isToday)];
+    const now = await existing([...todaysAll, ...(await sp.myPlaylists()).filter(isToday)].filter(p => p.id !== pid));
     const other = now.find(p => p.id !== pid);
     if (opts.onlyIfMissing && other) {
       // the automatic run raced a manual create: the manual one wins, so the automatic copy removes itself
@@ -665,10 +692,13 @@ function describe(c) {
 
 // Save settings for the 12:00 run: rewrite the description (with the tag) on the newest dated playlist.
 async function pushSettings(c, token) {
-  const sp = new Spotify(token), last = datedPlaylists(await sp.myPlaylists())[0];
-  if (!last) return false;
-  await sp.call("PUT", `/playlists/${last.id}`, {description: describe(c)});
-  return true;
+  const sp = new Spotify(token);
+  for (const p of datedPlaylists(await sp.myPlaylists())) {
+    if (!await sp.exists(p.id)) continue;   // deleted in Spotify but still listed
+    await sp.call("PUT", `/playlists/${p.id}`, {description: describe(c)});
+    return true;
+  }
+  return false;
 }
 
 // Settings for the 12:00 run: the newest dated playlist that carries a tag.
