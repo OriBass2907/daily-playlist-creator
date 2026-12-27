@@ -21,6 +21,10 @@
   {
    "date": "2026-12-20",
    "added": 18
+  },
+  {
+   "date": "2026-12-27",
+   "added": 13
   }
  ],
  "songs": [
@@ -665,6 +669,161 @@
     "i:GB2DY2610187",
     "s:ישי ריבו|drksmb",
     "s:zusha|drksmb"
+   ]
+  },
+  {
+   "id": "4woCGHHIDysYkrzccP1317",
+   "date": "2026-12-27",
+   "name": "שפתיים או פוליטיקה",
+   "artist": "מור",
+   "part": "start",
+   "keys": [
+    "t:שפתיים או פוליטיקה",
+    "i:IL7192600940",
+    "s:מור|sptmpltk"
+   ]
+  },
+  {
+   "id": "5bKRq8XZW5thpmtNJ1uov2",
+   "date": "2026-12-27",
+   "name": "שקרים יפים",
+   "artist": "איתי לוי",
+   "part": "start",
+   "keys": [
+    "t:שקרים יפים",
+    "i:IL7192601387",
+    "s:איתי לוי|skrmpm"
+   ]
+  },
+  {
+   "id": "75lTaVlluq5Qktycnnwfnm",
+   "date": "2026-12-27",
+   "name": "מאוהב בגשם",
+   "artist": "איתי לוי",
+   "part": "start",
+   "keys": [
+    "t:מאוהב בגשם",
+    "i:IL7192601783",
+    "s:איתי לוי|mbgsm"
+   ]
+  },
+  {
+   "id": "0ED1Yt2Lu6l9VOPDNfPkVV",
+   "date": "2026-12-27",
+   "name": "טומי",
+   "artist": "עדן בן זקן",
+   "part": "middle",
+   "keys": [
+    "t:טומי",
+    "i:IL7532613848"
+   ]
+  },
+  {
+   "id": "2deEwxxp9Qj2S6fjxd8Ehy",
+   "date": "2026-12-27",
+   "name": "אמאלה",
+   "artist": "רואי אדם",
+   "part": "middle",
+   "keys": [
+    "t:אמאלה",
+    "i:IL1012602811"
+   ]
+  },
+  {
+   "id": "4z9EEgtkRMRRGzQSneh1wh",
+   "date": "2026-12-27",
+   "name": "פנים מול פנים",
+   "artist": "רינת בר",
+   "part": "middle",
+   "keys": [
+    "t:פנים מול פנים",
+    "i:IL7192501980",
+    "s:רינת בר|pnmlpnm"
+   ]
+  },
+  {
+   "id": "0iBMxZn5ENxNozVqUYbDZt",
+   "date": "2026-12-27",
+   "name": "אל תשחקי לי בלב",
+   "artist": "נדב חנציס",
+   "part": "middle",
+   "keys": [
+    "t:אל תשחקי לי בלב",
+    "i:IL1012601283",
+    "s:נדב חנציס|lsklblb"
+   ]
+  },
+  {
+   "id": "0eAuGrXyGFYwur9ARUe7LJ",
+   "date": "2026-12-27",
+   "name": "Earrings",
+   "artist": "Malcolm Todd",
+   "part": "new",
+   "keys": [
+    "t:earrings",
+    "i:USSM12402225",
+    "s:malcolm todd|rngs"
+   ]
+  },
+  {
+   "id": "6QFCMUUq1T2Vf5sFUXcuQ7",
+   "date": "2026-12-27",
+   "name": "Beauty And A Beat",
+   "artist": "Justin Bieber, Nicki Minaj",
+   "part": "new",
+   "keys": [
+    "t:beauty and a beat",
+    "i:USUM71205367",
+    "s:justin bieber|btndbt",
+    "s:nicki minaj|btndbt"
+   ]
+  },
+  {
+   "id": "1LzNfuep1bnAUR9skqdHCK",
+   "date": "2026-12-27",
+   "name": "Fade Into You",
+   "artist": "Mazzy Star",
+   "part": "new",
+   "keys": [
+    "t:fade into you",
+    "i:USCA29300105",
+    "s:mazzy star|pdnt"
+   ]
+  },
+  {
+   "id": "0Rmn62Ip7xgkDUgPTeXl2S",
+   "date": "2026-12-27",
+   "name": "דתי לפי דעתי",
+   "artist": "בן צור",
+   "part": "new",
+   "keys": [
+    "t:דתי לפי דעתי",
+    "i:IL5842658351",
+    "s:בן צור|dtlpdt"
+   ]
+  },
+  {
+   "id": "2009X8GyWTqyxIdzAEYW6N",
+   "date": "2026-12-27",
+   "name": "The One That Got Away",
+   "artist": "Katy Perry",
+   "part": "new",
+   "keys": [
+    "t:the one that got away",
+    "i:USCA21001266",
+    "s:katy perry|tntgtb"
+   ]
+  },
+  {
+   "id": "5BK8QQs9NhYRFGQHx8GMAG",
+   "date": "2026-12-27",
+   "name": "שיר לאמא",
+   "artist": "אלון עדר",
+   "part": "new",
+   "keys": [
+    "t:שיר לאמא",
+    "i:IL1021609287",
+    "s:אלון עדר|srlm"
    ]
   }
  ]
