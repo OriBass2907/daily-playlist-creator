@@ -1,7 +1,10 @@
 {
- "date": "2027-01-01",
- "time": "22:32",
+ "date": "2027-01-02",
+ "time": "8:01",
  "account": "SimchaVibes",
  "authorized_at": "2026-11-21T21:17:35.969Z",
- "result": "skip"
+ "result": "created",
+ "link": "https://open.spotify.com/playlist/1X3pNKPl2ntEmjBVVUcVw9",
+ "songs": 101,
+ "warnings": []
 }
